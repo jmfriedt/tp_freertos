@@ -20,6 +20,7 @@ arm-none-eabi-size output/main.elf
 ## Execute
 
 Assuming the Debian package ``qemu-system-arm`` is installed, then
+```
 $ make qemu
 qemu-system-arm -M xilinx-zynq-a9 -m 1024 -serial mon:stdio -nographic -kernel output/main.elf
 
