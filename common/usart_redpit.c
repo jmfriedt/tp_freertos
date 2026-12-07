@@ -114,8 +114,7 @@ void clock_setup(void)
 }
 
 void Usart1_Init(void)
-{ ps7_init();   // see FreeRTOS/FreeRTOS/Demo/CORTEX_A9_Zynq_ZC702/RTOSDemo/src/platform.c
-  gpio_setup();
+{ gpio_setup();
   uart_setup();
 }
 
@@ -132,3 +131,25 @@ void uart_putc(char c) {uart_send(c);}
 
 /* Writes a zero teminated string over the serial line*/
 void uart_puts(char *c) {while(*c!=0) uart_putc(*(c++));}
+
+void uart_puts_hex(uint32_t v) {
+  char buf[16];
+  int i = 0;
+  for (int shift = 28; shift >= 0; shift -= 4) {
+    int nibble = (v >> shift) & 0xF;
+    buf[i++] = (nibble < 10) ? ('0' + nibble) : ('A' + nibble - 10);
+  }
+  buf[i] = 0;
+  uart_puts(buf);
+}
+
+void uart_puts_int(int v) {
+  char buf[16];
+  int i = 0;
+  int neg = (v < 0);
+  if (neg) v = -v;
+  do { buf[i++] = '0' + (v % 10); v /= 10; } while (v);
+  if (neg) buf[i++] = '-';
+  buf[i] = 0;
+  while (i > 0) uart_putc(buf[--i]);
+}
